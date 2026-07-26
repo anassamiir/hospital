@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Hospital Management System</title>
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+body {
+  background:#eef3f7;
+  display:flex;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width:250px;
+  background:#0B6E99;
+  color:white;
+  padding:20px;
+}
+
+.sidebar h2 {
+  text-align:center;
+  margin-bottom:30px;
+}
+
+.sidebar ul {
+  list-style:none;
+}
+
+.sidebar ul li {
+  padding:15px;
+  margin:8px 0;
+  background:rgba(255,255,255,.1);
+  cursor:pointer;
+  border-radius:8px;
+  transition:.3s;
+}
+
+.sidebar ul li:hover {
+  background:white;
+  color:#0B6E99;
+}
+
+/* Main Layout */
+.main {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+
+.header {
+  background:white;
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 2px 5px rgba(0,0,0,.1);
+}
+
+.header h1 {
+  color:#0B6E99;
+}
+
+.dashboard {
+  padding:25px;
+  overflow:auto;
+}
+
+/* Cards */
+.cards {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  margin-bottom:30px;
+}
+
+.card {
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 5px 10px rgba(0,0,0,.1);
+  text-align:center;
+  transition:.3s;
+}
+
+.card:hover {
+  transform:translateY(-5px);
+}
+
+.card h2 {
+  font-size:35px;
+  color:#0B6E99;
+}
+
+.card p {
+  margin-top:10px;
+  color:gray;
+}
+
+/* Forms & Tables */
+table {
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+  box-shadow:0 5px 10px rgba(0,0,0,.1);
+  margin-top:15px;
+}
+
+th, td {
+  padding:15px;
+  text-align:center;
+  border-bottom:1px solid #ddd;
+}
+
+th {
+  background:#0B6E99;
+  color:white;
+}
+
+button {
+  padding:10px 20px;
+  border:none;
+  background:#0B6E99;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover {
+  background:#095777;
+}
+
+input, select {
+  padding:10px;
+  width:100%;
+  margin:10px 0;
+  border:1px solid #ccc;
+  border-radius:6px;
+}
+
+.form {
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  margin-bottom:20px;
+  box-shadow:0 5px 10px rgba(0,0,0,.1);
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>🏥 Hospital</h2>
+  <ul>
+    <li onclick="showSection('dashboard')">Dashboard</li>
+    <li onclick="showSection('patients')">Patients</li>
+    <li onclick="showSection('doctors')">Doctors</li>
+    <li onclick="showSection('appointments')">Appointments</li>
+    <li onclick="showSection('pharmacy')">Pharmacy</li>
+    <li onclick="showSection('reports')">Reports</li>
+  </ul>
+</div>
+
+<div class="main">
+  <div class="header">
+    <h1>Smart Hospital Management System</h1>
+    <h3>Admin Panel</h3>
+  </div>
+
+  <div class="dashboard">
+
+    <!-- Dashboard -->
+    <div id="dashboard">
+      <div class="cards">
+        <div class="card">
+          <h2 id="patientCount">0</h2>
+          <p>Patients</p>
+        </div>
+        <div class="card">
+          <h2 id="doctorCount">0</h2>
+          <p>Doctors</p>
+        </div>
+        <div class="card">
+          <h2 id="appointmentCount">0</h2>
+          <p>Appointments</p>
+        </div>
+        <div class="card">
+          <h2 id="medicineCount">0</h2>
+          <p>Medicines</p>
+        </div>
+      </div>
+      <h2>Welcome</h2>
+      <br>
+      <p>Smart Hospital Management System Dashboard Overview</p>
+    </div>
+
+    <!-- Patients -->
+    <div id="patients" class="form">
+      <h2>Add Patient</h2>
+      <input type="text" id="patientName" placeholder="Patient Name">
+      <input type="number" id="patientAge" placeholder="Age">
+      <select id="patientGender">
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+      <button onclick="addPatient()">Add Patient</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Gender</th>
+          </tr>
+        </thead>
+        <tbody id="patientTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Doctors -->
+    <div id="doctors" class="form">
+      <h2>Add Doctor</h2>
+      <input type="text" id="doctorName" placeholder="Doctor Name">
+      <input type="text" id="doctorSpec" placeholder="Specialization (e.g. Cardiology)">
+      <button onclick="addDoctor()">Add Doctor</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Specialization</th>
+          </tr>
+        </thead>
+        <tbody id="doctorTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Appointments -->
+    <div id="appointments" class="form">
+      <h2>Book Appointment</h2>
+      <select id="appointmentPatient">
+        <option value="">Select Patient</option>
+      </select>
+      <select id="appointmentDoctor">
+        <option value="">Select Doctor</option>
+      </select>
+      <input type="date" id="appointmentDate">
+      <button onclick="addAppointment()">Book Appointment</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="appointmentTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Pharmacy -->
+    <div id="pharmacy" class="form">
+      <h2>Pharmacy</h2>
+      <p>Module ready for integration.</p>
+    </div>
+
+    <!-- Reports -->
+    <div id="reports" class="form">
+      <h2>Reports</h2>
+      <p>Module ready for integration.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Data Stores
+let patients = [];
+let doctors = [];
+let appointments = [];
+
+// Section Switcher
+function showSection(id) {
+  let sections = document.querySelectorAll('.form, #dashboard');
+  sections.forEach(s => s.style.display = "none");
+  document.getElementById(id).style.display = "block";
+}
+
+// Ensure initial view is Dashboard
+showSection('dashboard');
+
+// Add Patient
+function addPatient() {
+  let name = document.getElementById("patientName").value.trim();
+  let age = document.getElementById("patientAge").value;
+  let gender = document.getElementById("patientGender").value;
+
+  if(!name || !age) {
+    alert("Please enter patient details.");
+    return;
+  }
+
+  patients.push({ name, age, gender });
+
+  // Update UI Table
+  let row = `<tr><td>${name}</td><td>${age}</td><td>${gender}</td></tr>`;
+  document.getElementById("patientTable").innerHTML += row;
+  document.getElementById("patientCount").innerText = patients.length;
+
+  // Sync with Appointment Dropdown
+  let opt = document.createElement("option");
+  opt.value = name;
+  opt.innerText = name;
+  document.getElementById("appointmentPatient").appendChild(opt);
+
+  // Clear Inputs
+  document.getElementById("patientName").value = "";
+  document.getElementById("patientAge").value = "";
+}
+
+// Add Doctor
+function addDoctor() {
+  let name = document.getElementById("doctorName").value.trim();
+  let spec = document.getElementById("doctorSpec").value.trim();
+
+  if(!name || !spec) {
+    alert("Please enter doctor details.");
+    return;
+  }
+
+  doctors.push({ name, spec });
+
+  // Update UI Table
+  let row = `<tr><td>${name}</td><td>${spec}</td></tr>`;
+  document.getElementById("doctorTable").innerHTML += row;
+  document.getElementById("doctorCount").innerText = doctors.length;
+
+  // Sync with Appointment Dropdown
+  let opt = document.createElement("option");
+  opt.value = name;
+  opt.innerText = name;
+  document.getElementById("appointmentDoctor").appendChild(opt);
+
+  // Clear Inputs
+  document.getElementById("doctorName").value = "";
+  document.getElementById("doctorSpec").value = "";
+}
+
+// Book Appointment
+function addAppointment() {
+  let patient = document.getElementById("appointmentPatient").value;
+  let doctor = document.getElementById("appointmentDoctor").value;
+  let date = document.getElementById("appointmentDate").value;
+
+  if(!patient || !doctor || !date) {
+    alert("Please complete all appointment fields.");
+    return;
+  }
+
+  appointments.push({ patient, doctor, date });
+
+  let row = `<tr><td>${patient}</td><td>${doctor}</td><td>${date}</td></tr>`;
+  document.getElementById("appointmentTable").innerHTML += row;
+  document.getElementById("appointmentCount").innerText = appointments.length;
+
+  document.getElementById("appointmentDate").value = "";
+}
+</script>
+
+</body>
+</html>
